@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorIncome">#4CAF50</color> <!-- Màu xanh cho khoản thu -->
+    <color name="colorExpense">#F44336</color> <!-- Màu đỏ cho khoản chi (nếu cần) -->
+    <!-- Màu chủ đạo (Primary) - Xanh ngọc lục bảo hiện đại -->
+    <color name="primary">#00875A</color>
+    <color name="primary_dark">#006644</color>
+    <color name="primary_light">#E6F4EA</color>
+
+    <!-- Màu phụ họa (Secondary) - Xanh Teal nhẹ nhàng -->
+    <color name="secondary">#00A389</color>
+    <color name="secondary_dark">#007A66</color>
+
+    <!-- Màu nền và chữ tiêu chuẩn -->
+    <color name="background">#F8F9FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text_main">#202124</color>
+    <color name="text_secondary">#5F6368</color>
+
+    <!-- Màu sắc đặc trưng cho Quản lý chi tiêu -->
+    <color name="expense_red">#D93025</color>  <!-- Màu đỏ cho khoản CHI -->
+    <color name="income_green">#188038</color> <!-- Màu xanh cho khoản THU -->
+    <color name="gray_line">#E0E0E0</color>     <!-- Màu đường kẻ chia cắt -->
+
+    <!-- Các màu cơ bản khác -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+
+</resources>

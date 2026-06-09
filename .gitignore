@@ -1,0 +1,19 @@
+# File cấu hình của Android Studio (Mỗi máy tự sinh ra khi mở project)
+.gradle/
+/build
+/*/build
+local.properties
+.DS_Store
+
+# Các file cấu hình giao diện và cache của IDE (Không cần đưa lên Git)
+/.idea/caches/
+/.idea/libraries/
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+*.iml
+
+# Các file log hệ thống
+*.log
+

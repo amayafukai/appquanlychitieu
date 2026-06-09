@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_transactions"
+        android:icon="@drawable/ic_menu_compass"
+        android:title="Giao dịch" />
+    <item
+        android:id="@+id/nav_wallets"
+        android:icon="@drawable/ic_menu_wallet"
+        android:title="Ví" />
+    <item
+        android:id="@+id/nav_reports"
+        android:icon="@drawable/ic_menu_minus"
+        android:title="Thống kê" />
+</menu>
