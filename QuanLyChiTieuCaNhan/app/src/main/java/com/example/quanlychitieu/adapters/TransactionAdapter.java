@@ -11,7 +11,9 @@ import android.widget.TextView;
 import com.example.quanlychitieu.R;
 import com.example.quanlychitieu.models.Transaction;
 import com.example.quanlychitieu.utils.AppConstants;
+import com.example.quanlychitieu.utils.CategoryIconHelper;
 import com.example.quanlychitieu.utils.CurrencyUtils;
+import com.google.android.material.card.MaterialCardView;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -57,11 +59,14 @@ public class TransactionAdapter extends BaseAdapter {
         if (convertView == null) {
             convertView = LayoutInflater.from(context).inflate(R.layout.item_transaction, parent, false);
             holder = new ViewHolder();
+            holder.card = convertView.findViewById(R.id.cardTransaction);
+            holder.iconCircle = convertView.findViewById(R.id.viewIconCircle);
             holder.imageViewType = convertView.findViewById(R.id.imageViewType);
             holder.textViewCategory = convertView.findViewById(R.id.textViewCategory);
             holder.textViewNote = convertView.findViewById(R.id.textViewNote);
             holder.textViewDate = convertView.findViewById(R.id.textViewDate);
             holder.textViewAmount = convertView.findViewById(R.id.textViewAmount);
+            holder.textViewTypeBadge = convertView.findViewById(R.id.textViewTypeBadge);
             convertView.setTag(holder);
         } else {
             holder = (ViewHolder) convertView.getTag();
@@ -70,23 +75,30 @@ public class TransactionAdapter extends BaseAdapter {
         Transaction t = getItem(position);
         boolean isIncome = AppConstants.TYPE_INCOME.equals(t.getType());
 
-        holder.imageViewType.setImageResource(isIncome ? R.drawable.ic_income : R.drawable.ic_expense);
+        CategoryIconHelper.applyToView(context, holder.imageViewType, holder.iconCircle, t.getCategory());
         holder.textViewCategory.setText(t.getCategory());
         holder.textViewNote.setText(t.getNote() != null && !t.getNote().isEmpty() ? t.getNote() : "—");
         holder.textViewDate.setText(dateFormat.format(t.getDate()));
 
-        String prefix = isIncome ? "+" : "-";
+        String prefix = isIncome ? "+" : "−";
         holder.textViewAmount.setText(prefix + CurrencyUtils.format(t.getAmount()));
         holder.textViewAmount.setTextColor(context.getColor(isIncome ? R.color.income_green : R.color.expense_red));
+
+        holder.textViewTypeBadge.setText(isIncome ? "Thu" : "Chi");
+        holder.textViewTypeBadge.setTextColor(context.getColor(isIncome ? R.color.income_green : R.color.expense_red));
+        holder.textViewTypeBadge.setBackgroundResource(isIncome ? R.drawable.bg_badge_income : R.drawable.bg_badge_expense);
 
         return convertView;
     }
 
     static class ViewHolder {
+        MaterialCardView card;
+        View iconCircle;
         ImageView imageViewType;
         TextView textViewCategory;
         TextView textViewNote;
         TextView textViewDate;
         TextView textViewAmount;
+        TextView textViewTypeBadge;
     }
 }

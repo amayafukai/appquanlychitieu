@@ -7,7 +7,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ListView;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,14 +18,14 @@ import com.example.quanlychitieu.activities.AddWalletActivity;
 import com.example.quanlychitieu.adapters.WalletAdapter;
 import com.example.quanlychitieu.firebase.FirestoreHelper;
 import com.example.quanlychitieu.models.Wallet;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class WalletListFragment extends Fragment {
     private WalletAdapter adapter;
-    private ProgressBar progressBar;
+    private View progressBar;
     private TextView textViewEmpty;
     private FirestoreHelper firestoreHelper;
 
@@ -45,7 +44,7 @@ public class WalletListFragment extends Fragment {
         ListView listView = view.findViewById(R.id.listViewWallets);
         progressBar = view.findViewById(R.id.progressBar);
         textViewEmpty = view.findViewById(R.id.textViewEmpty);
-        FloatingActionButton fab = view.findViewById(R.id.fabAddWallet);
+        ExtendedFloatingActionButton fab = view.findViewById(R.id.fabAddWallet);
 
         adapter = new WalletAdapter(requireContext());
         listView.setAdapter(adapter);

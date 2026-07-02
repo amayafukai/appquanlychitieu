@@ -46,6 +46,7 @@ dependencies {
 // MPAndroidChart (cho biểu đồ)
     implementation(libs.mp.android.chart)
 
+    implementation(libs.coordinatorlayout)
     implementation(libs.fragment)
     implementation(libs.appcompat)
     implementation(libs.material)

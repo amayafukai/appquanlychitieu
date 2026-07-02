@@ -1,30 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorIncome">#4CAF50</color> <!-- Màu xanh cho khoản thu -->
-    <color name="colorExpense">#F44336</color> <!-- Màu đỏ cho khoản chi (nếu cần) -->
-    <!-- Màu chủ đạo (Primary) - Xanh ngọc lục bảo hiện đại -->
-    <color name="primary">#00875A</color>
-    <color name="primary_dark">#006644</color>
-    <color name="primary_light">#E6F4EA</color>
+    <!-- MD3 Light palette -->
+    <color name="primary">#006C4C</color>
+    <color name="primary_dark">#004D37</color>
+    <color name="primary_light">#89F8C7</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#89F8C7</color>
+    <color name="on_primary_container">#002114</color>
 
-    <!-- Màu phụ họa (Secondary) - Xanh Teal nhẹ nhàng -->
-    <color name="secondary">#00A389</color>
-    <color name="secondary_dark">#007A66</color>
+    <color name="secondary">#4C6358</color>
+    <color name="secondary_dark">#354A41</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_container">#CFE9DB</color>
 
-    <!-- Màu nền và chữ tiêu chuẩn -->
-    <color name="background">#F8F9FA</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="text_main">#202124</color>
-    <color name="text_secondary">#5F6368</color>
+    <color name="background">#F7F2FA</color>
+    <color name="surface">#FFFBFE</color>
+    <color name="surface_container">#F3EDF7</color>
+    <color name="surface_container_low">#F7F2FA</color>
+    <color name="surface_container_high">#ECE6F0</color>
+    <color name="on_surface">#1C1B1F</color>
+    <color name="on_surface_variant">#49454F</color>
+    <color name="outline">#79747E</color>
+    <color name="outline_variant">#CAC4D0</color>
 
-    <!-- Màu sắc đặc trưng cho Quản lý chi tiêu -->
-    <color name="expense_red">#D93025</color>  <!-- Màu đỏ cho khoản CHI -->
-    <color name="income_green">#188038</color> <!-- Màu xanh cho khoản THU -->
-    <color name="gray_line">#E0E0E0</color>     <!-- Màu đường kẻ chia cắt -->
+    <color name="text_main">#1C1B1F</color>
+    <color name="text_secondary">#49454F</color>
+    <color name="gray_line">#E7E0EC</color>
 
-    <!-- Các màu cơ bản khác -->
+    <color name="income_green">#146C2E</color>
+    <color name="income_container">#C4EED0</color>
+    <color name="expense_red">#BA1A1A</color>
+    <color name="expense_container">#FFDAD6</color>
+    <color name="colorIncome">#146C2E</color>
+    <color name="colorExpense">#BA1A1A</color>
+
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 
-
+    <!-- Category icon tints (light) -->
+    <color name="cat_food_bg">#FFF3E0</color>
+    <color name="cat_food_icon">#E65100</color>
+    <color name="cat_transport_bg">#E3F2FD</color>
+    <color name="cat_transport_icon">#1565C0</color>
+    <color name="cat_shopping_bg">#FCE4EC</color>
+    <color name="cat_shopping_icon">#AD1457</color>
+    <color name="cat_home_bg">#EDE7F6</color>
+    <color name="cat_home_icon">#512DA8</color>
+    <color name="cat_entertainment_bg">#FFF8E1</color>
+    <color name="cat_entertainment_icon">#F57F17</color>
+    <color name="cat_health_bg">#E8F5E9</color>
+    <color name="cat_health_icon">#2E7D32</color>
+    <color name="cat_education_bg">#E0F7FA</color>
+    <color name="cat_education_icon">#00838F</color>
+    <color name="cat_other_bg">#ECEFF1</color>
+    <color name="cat_other_icon">#546E7A</color>
+    <color name="cat_salary_bg">#E8F5E9</color>
+    <color name="cat_salary_icon">#1B5E20</color>
+    <color name="cat_bonus_bg">#FFF3E0</color>
+    <color name="cat_bonus_icon">#EF6C00</color>
+    <color name="cat_income_other_bg">#E3F2FD</color>
+    <color name="cat_income_other_icon">#0277BD</color>
 </resources>

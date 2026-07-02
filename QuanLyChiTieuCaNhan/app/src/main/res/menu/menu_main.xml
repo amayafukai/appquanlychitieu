@@ -13,6 +13,12 @@
         android:title="Lọc" />
 
     <item
+        android:id="@+id/action_account"
+        android:icon="@drawable/ic_account"
+        android:title="Tài khoản"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/action_logout"
         android:icon="@drawable/ic_logout"
         android:title="Đăng xuất" />

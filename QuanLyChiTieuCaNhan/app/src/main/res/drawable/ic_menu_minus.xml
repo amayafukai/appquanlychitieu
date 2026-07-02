@@ -1,9 +1,20 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="640dp"
-    android:height="640dp"
-    android:viewportWidth="640"
-    android:viewportHeight="640">
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+  <!-- Hình tròn nền (màu xám) -->
+  <path
+      android:fillColor="#FFE0E0E0"
+      android:pathData="M12,2 A10,10 0 1,1 2,12 A10,10 0 1,1 12,2 Z" />
+  <!-- Phần ăn 1 (màu đen - khoảng 40%) -->
   <path
       android:fillColor="#FF000000"
-      android:pathData="M96,320C96,302.3 110.3,288 128,288L512,288C529.7,288 544,302.3 544,320C544,337.7 529.7,352 512,352L128,352C110.3,352 96,337.7 96,320z"/>
+      android:pathData="M12,12 L12,2 A10,10 0 0,1 19.8,7.2 Z" />
+  <!-- Phần ăn 2 (màu xám đậm - khoảng 25%) -->
+  <path
+      android:fillColor="#FF666666"
+      android:pathData="M12,12 L19.8,7.2 A10,10 0 0,1 17.3,17.6 Z" />
+
 </vector>

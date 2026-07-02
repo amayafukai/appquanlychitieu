@@ -5,10 +5,15 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 
 import com.example.quanlychitieu.R;
 import com.example.quanlychitieu.models.Wallet;
+import com.example.quanlychitieu.utils.CategoryIconHelper;
 import com.example.quanlychitieu.utils.CurrencyUtils;
 
 import java.util.ArrayList;
@@ -52,19 +57,41 @@ public class WalletAdapter extends BaseAdapter {
 
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
+        ViewHolder holder;
         if (convertView == null) {
             convertView = LayoutInflater.from(context).inflate(R.layout.item_wallet, parent, false);
+            holder = new ViewHolder();
+            holder.iconCircle = convertView.findViewById(R.id.viewWalletIconCircle);
+            holder.imageViewIcon = convertView.findViewById(R.id.imageViewWalletIcon);
+            holder.tvName = convertView.findViewById(R.id.textViewWalletName);
+            holder.tvType = convertView.findViewById(R.id.textViewWalletType);
+            holder.tvBalance = convertView.findViewById(R.id.textViewWalletBalance);
+            convertView.setTag(holder);
+        } else {
+            holder = (ViewHolder) convertView.getTag();
         }
 
         Wallet w = getItem(position);
-        TextView tvName = convertView.findViewById(R.id.textViewWalletName);
-        TextView tvType = convertView.findViewById(R.id.textViewWalletType);
-        TextView tvBalance = convertView.findViewById(R.id.textViewWalletBalance);
+        holder.tvName.setText(w.getName());
+        holder.tvType.setText(w.getType());
+        holder.tvBalance.setText(CurrencyUtils.format(w.getBalance()));
 
-        tvName.setText(w.getName());
-        tvType.setText(w.getType());
-        tvBalance.setText(CurrencyUtils.format(w.getBalance()));
+        int iconRes = CategoryIconHelper.getWalletIcon(w.getType());
+        holder.imageViewIcon.setImageResource(iconRes);
+        ImageViewCompat.setImageTintList(holder.imageViewIcon,
+                ContextCompat.getColorStateList(context, R.color.primary));
+        holder.iconCircle.setBackgroundResource(R.drawable.bg_icon_circle);
+        holder.iconCircle.getBackground().setTint(
+                ContextCompat.getColor(context, R.color.primary_container));
 
         return convertView;
+    }
+
+    static class ViewHolder {
+        View iconCircle;
+        ImageView imageViewIcon;
+        TextView tvName;
+        TextView tvType;
+        TextView tvBalance;
     }
 }

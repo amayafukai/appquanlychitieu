@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#6CDBAB</color>
+    <color name="primary_dark">#005236</color>
+    <color name="primary_light">#005236</color>
+    <color name="on_primary">#003825</color>
+    <color name="primary_container">#005236</color>
+    <color name="on_primary_container">#89F8C7</color>
+
+    <color name="secondary">#B3CCBF</color>
+    <color name="secondary_dark">#354A41</color>
+    <color name="on_secondary">#1F352B</color>
+    <color name="secondary_container">#354A41</color>
+
+    <color name="background">#141218</color>
+    <color name="surface">#141218</color>
+    <color name="surface_container">#211F26</color>
+    <color name="surface_container_low">#1D1B20</color>
+    <color name="surface_container_high">#2B2930</color>
+    <color name="on_surface">#E6E1E5</color>
+    <color name="on_surface_variant">#CAC4D0</color>
+    <color name="outline">#938F99</color>
+    <color name="outline_variant">#49454F</color>
+
+    <color name="text_main">#E6E1E5</color>
+    <color name="text_secondary">#CAC4D0</color>
+    <color name="gray_line">#49454F</color>
+
+    <color name="income_green">#6CDB8A</color>
+    <color name="income_container">#0D5224</color>
+    <color name="expense_red">#FFB4AB</color>
+    <color name="expense_container">#93000A</color>
+    <color name="colorIncome">#6CDB8A</color>
+    <color name="colorExpense">#FFB4AB</color>
+
+    <color name="cat_food_bg">#3E2723</color>
+    <color name="cat_food_icon">#FFAB91</color>
+    <color name="cat_transport_bg">#0D47A1</color>
+    <color name="cat_transport_icon">#90CAF9</color>
+    <color name="cat_shopping_bg">#880E4F</color>
+    <color name="cat_shopping_icon">#F48FB1</color>
+    <color name="cat_home_bg">#311B92</color>
+    <color name="cat_home_icon">#B39DDB</color>
+    <color name="cat_entertainment_bg">#F57F17</color>
+    <color name="cat_entertainment_icon">#FFF59D</color>
+    <color name="cat_health_bg">#1B5E20</color>
+    <color name="cat_health_icon">#A5D6A7</color>
+    <color name="cat_education_bg">#006064</color>
+    <color name="cat_education_icon">#80DEEA</color>
+    <color name="cat_other_bg">#37474F</color>
+    <color name="cat_other_icon">#B0BEC5</color>
+    <color name="cat_salary_bg">#1B5E20</color>
+    <color name="cat_salary_icon">#A5D6A7</color>
+    <color name="cat_bonus_bg">#E65100</color>
+    <color name="cat_bonus_icon">#FFCC80</color>
+    <color name="cat_income_other_bg">#01579B</color>
+    <color name="cat_income_other_icon">#81D4FA</color>
+</resources>
