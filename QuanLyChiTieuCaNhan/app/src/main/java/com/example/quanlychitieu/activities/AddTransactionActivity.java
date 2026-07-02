@@ -3,37 +3,42 @@ package com.example.quanlychitieu.activities;
 import android.app.DatePickerDialog;
 import android.os.AsyncTask;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.quanlychitieu.R;
+import com.example.quanlychitieu.adapters.CategoryDropdownAdapter;
 import com.example.quanlychitieu.firebase.FirestoreHelper;
 import com.example.quanlychitieu.models.Transaction;
 import com.example.quanlychitieu.models.Wallet;
 import com.example.quanlychitieu.utils.AppConstants;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
 public class AddTransactionActivity extends AppCompatActivity {
-    private RadioGroup radioGroupType;
+    public static final String EXTRA_TRANSACTION = "extra_transaction";
+
+    private MaterialButtonToggleGroup toggleGroupType;
     private EditText editTextAmount, editTextNote;
     private Spinner spinnerCategory, spinnerWallet;
-    private Button buttonDate, buttonSave;
+    private MaterialButton buttonDate, buttonSave, buttonDelete;
 
     private final Calendar selectedDate = Calendar.getInstance();
     private List<Wallet> wallets = new ArrayList<>();
     private FirestoreHelper firestoreHelper;
+    private Transaction originalTransaction;
+    private boolean isEditMode;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,30 +46,84 @@ public class AddTransactionActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_transaction);
 
         firestoreHelper = new FirestoreHelper();
-        radioGroupType = findViewById(R.id.radioGroupType);
+        toggleGroupType = findViewById(R.id.toggleGroupType);
         editTextAmount = findViewById(R.id.editTextAmount);
         editTextNote = findViewById(R.id.editTextNote);
         spinnerCategory = findViewById(R.id.spinnerCategory);
         spinnerWallet = findViewById(R.id.spinnerWallet);
         buttonDate = findViewById(R.id.buttonDate);
         buttonSave = findViewById(R.id.buttonSave);
+        buttonDelete = findViewById(R.id.buttonDelete);
+
+        originalTransaction = (Transaction) getIntent().getSerializableExtra(EXTRA_TRANSACTION);
+        isEditMode = originalTransaction != null;
+
+        if (isEditMode) {
+            setTitle("Sửa giao dịch");
+            buttonSave.setText("Cập nhật");
+            buttonDelete.setVisibility(View.VISIBLE);
+            fillForm(originalTransaction);
+        }
 
         updateCategorySpinner();
         updateDateButton();
 
-        radioGroupType.setOnCheckedChangeListener((group, checkedId) -> updateCategorySpinner());
+        toggleGroupType.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) return;
+            String currentCategory = spinnerCategory.getSelectedItem() != null
+                    ? spinnerCategory.getSelectedItem().toString() : null;
+            updateCategorySpinner();
+            selectCategoryIfExists(currentCategory);
+        });
         buttonDate.setOnClickListener(v -> showDatePicker());
         buttonSave.setOnClickListener(v -> saveTransaction());
+        buttonDelete.setOnClickListener(v -> confirmDelete());
 
         loadWallets();
     }
 
+    private void fillForm(Transaction t) {
+        if (AppConstants.TYPE_INCOME.equals(t.getType())) {
+            toggleGroupType.check(R.id.radioIncome);
+        } else {
+            toggleGroupType.check(R.id.radioExpense);
+        }
+        editTextAmount.setText(String.valueOf((long) t.getAmount() == t.getAmount()
+                ? (long) t.getAmount() : t.getAmount()));
+        editTextNote.setText(t.getNote());
+        selectedDate.setTime(t.getDate());
+        updateDateButton();
+    }
+
+    private void selectCategoryIfExists(String category) {
+        if (category == null) return;
+        ArrayAdapter<?> adapter = (ArrayAdapter<?>) spinnerCategory.getAdapter();
+        for (int i = 0; i < adapter.getCount(); i++) {
+            if (category.equals(adapter.getItem(i))) {
+                spinnerCategory.setSelection(i);
+                break;
+            }
+        }
+    }
+
+    private void selectWallet(String walletId) {
+        if (walletId == null) return;
+        for (int i = 0; i < wallets.size(); i++) {
+            if (walletId.equals(wallets.get(i).getId())) {
+                spinnerWallet.setSelection(i);
+                break;
+            }
+        }
+    }
+
     private void updateCategorySpinner() {
-        boolean isIncome = radioGroupType.getCheckedRadioButtonId() == R.id.radioIncome;
+        boolean isIncome = toggleGroupType.getCheckedButtonId() == R.id.radioIncome;
         String[] categories = isIncome ? AppConstants.INCOME_CATEGORIES : AppConstants.EXPENSE_CATEGORIES;
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_dropdown_item, categories);
-        spinnerCategory.setAdapter(adapter);
+        List<String> categoryList = new ArrayList<>();
+        for (String c : categories) {
+            categoryList.add(c);
+        }
+        spinnerCategory.setAdapter(new CategoryDropdownAdapter(this, categoryList));
     }
 
     private void updateDateButton() {
@@ -87,8 +146,6 @@ public class AddTransactionActivity extends AppCompatActivity {
 
     private void loadWallets() {
         new AsyncTask<Void, Void, List<Wallet>>() {
-            private Exception error;
-
             @Override
             protected List<Wallet> doInBackground(Void... voids) {
                 final List<Wallet>[] result = new List[]{new ArrayList<>()};
@@ -105,7 +162,6 @@ public class AddTransactionActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(Exception e) {
                         synchronized (lock) {
-                            error = e;
                             lock.notify();
                         }
                     }
@@ -135,8 +191,25 @@ public class AddTransactionActivity extends AppCompatActivity {
                 }
                 spinnerWallet.setAdapter(new ArrayAdapter<>(AddTransactionActivity.this,
                         android.R.layout.simple_spinner_dropdown_item, names));
+
+                if (isEditMode && originalTransaction != null) {
+                    selectCategoryIfExists(originalTransaction.getCategory());
+                    selectWallet(originalTransaction.getWalletId());
+                }
             }
         }.execute();
+    }
+
+    private Transaction buildTransactionFromForm() {
+        boolean isIncome = toggleGroupType.getCheckedButtonId() == R.id.radioIncome;
+        String type = isIncome ? AppConstants.TYPE_INCOME : AppConstants.TYPE_EXPENSE;
+        String category = spinnerCategory.getSelectedItem().toString();
+        String note = editTextNote.getText().toString().trim();
+        Wallet wallet = wallets.get(spinnerWallet.getSelectedItemPosition());
+        double amount = Double.parseDouble(editTextAmount.getText().toString().trim());
+
+        String id = isEditMode ? originalTransaction.getId() : null;
+        return new Transaction(id, amount, type, category, note, selectedDate.getTime(), wallet.getId());
     }
 
     private void saveTransaction() {
@@ -146,9 +219,8 @@ public class AddTransactionActivity extends AppCompatActivity {
             return;
         }
 
-        double amount;
         try {
-            amount = Double.parseDouble(amountStr);
+            Double.parseDouble(amountStr);
         } catch (NumberFormatException e) {
             Toast.makeText(this, "Số tiền không hợp lệ!", Toast.LENGTH_SHORT).show();
             return;
@@ -159,16 +231,9 @@ public class AddTransactionActivity extends AppCompatActivity {
             return;
         }
 
-        boolean isIncome = radioGroupType.getCheckedRadioButtonId() == R.id.radioIncome;
-        String type = isIncome ? AppConstants.TYPE_INCOME : AppConstants.TYPE_EXPENSE;
-        String category = spinnerCategory.getSelectedItem().toString();
-        String note = editTextNote.getText().toString().trim();
-        Wallet wallet = wallets.get(spinnerWallet.getSelectedItemPosition());
-
-        Transaction transaction = new Transaction(null, amount, type, category, note,
-                selectedDate.getTime(), wallet.getId());
-
+        Transaction transaction = buildTransactionFromForm();
         buttonSave.setEnabled(false);
+
         new AsyncTask<Transaction, Void, Boolean>() {
             private String errorMsg;
 
@@ -176,7 +241,76 @@ public class AddTransactionActivity extends AppCompatActivity {
             protected Boolean doInBackground(Transaction... params) {
                 final boolean[] success = {false};
                 final Object lock = new Object();
-                firestoreHelper.addTransaction(params[0], new FirestoreHelper.OnDataListener<Void>() {
+
+                FirestoreHelper.OnDataListener<Void> listener = new FirestoreHelper.OnDataListener<Void>() {
+                    @Override
+                    public void onSuccess(Void data) {
+                        synchronized (lock) {
+                            success[0] = true;
+                            lock.notify();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Exception e) {
+                        synchronized (lock) {
+                            errorMsg = e.getMessage();
+                            lock.notify();
+                        }
+                    }
+                };
+
+                if (isEditMode) {
+                    firestoreHelper.updateTransaction(originalTransaction, params[0], listener);
+                } else {
+                    firestoreHelper.addTransaction(params[0], listener);
+                }
+
+                synchronized (lock) {
+                    try {
+                        lock.wait(10000);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+                return success[0];
+            }
+
+            @Override
+            protected void onPostExecute(Boolean ok) {
+                buttonSave.setEnabled(true);
+                if (Boolean.TRUE.equals(ok)) {
+                    String msg = isEditMode ? "Đã cập nhật giao dịch!" : "Đã lưu giao dịch!";
+                    Toast.makeText(AddTransactionActivity.this, msg, Toast.LENGTH_SHORT).show();
+                    setResult(RESULT_OK);
+                    finish();
+                } else {
+                    Toast.makeText(AddTransactionActivity.this,
+                            "Lỗi: " + (errorMsg != null ? errorMsg : "Không lưu được"), Toast.LENGTH_SHORT).show();
+                }
+            }
+        }.execute(transaction);
+    }
+
+    private void confirmDelete() {
+        new AlertDialog.Builder(this)
+                .setTitle("Xóa giao dịch")
+                .setMessage("Bạn có chắc muốn xóa giao dịch này? Số dư ví sẽ được hoàn lại.")
+                .setPositiveButton("Xóa", (d, w) -> deleteTransaction())
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void deleteTransaction() {
+        buttonDelete.setEnabled(false);
+        new AsyncTask<Void, Void, Boolean>() {
+            private String errorMsg;
+
+            @Override
+            protected Boolean doInBackground(Void... voids) {
+                final boolean[] success = {false};
+                final Object lock = new Object();
+                firestoreHelper.deleteTransaction(originalTransaction, new FirestoreHelper.OnDataListener<Void>() {
                     @Override
                     public void onSuccess(Void data) {
                         synchronized (lock) {
@@ -205,16 +339,16 @@ public class AddTransactionActivity extends AppCompatActivity {
 
             @Override
             protected void onPostExecute(Boolean ok) {
-                buttonSave.setEnabled(true);
+                buttonDelete.setEnabled(true);
                 if (Boolean.TRUE.equals(ok)) {
-                    Toast.makeText(AddTransactionActivity.this, "Đã lưu giao dịch!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(AddTransactionActivity.this, "Đã xóa giao dịch!", Toast.LENGTH_SHORT).show();
                     setResult(RESULT_OK);
                     finish();
                 } else {
                     Toast.makeText(AddTransactionActivity.this,
-                            "Lỗi: " + (errorMsg != null ? errorMsg : "Không lưu được"), Toast.LENGTH_SHORT).show();
+                            "Lỗi: " + (errorMsg != null ? errorMsg : "Không xóa được"), Toast.LENGTH_SHORT).show();
                 }
             }
-        }.execute(transaction);
+        }.execute();
     }
 }

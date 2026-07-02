@@ -3,31 +3,37 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="@dimen/spacing_md">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Danh mục"
-        android:textSize="14sp" />
+        android:textAppearance="@style/TextAppearance.App.Label" />
 
     <Spinner
         android:id="@+id/spinnerFilterCategory"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="48dp" />
+        android:layout_marginTop="@dimen/spacing_xs"
+        android:background="@drawable/bg_spinner"
+        android:minHeight="48dp"
+        android:padding="@dimen/spacing_sm" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="@dimen/spacing_md"
         android:text="Ví tiền"
-        android:textSize="14sp" />
+        android:textAppearance="@style/TextAppearance.App.Label" />
 
     <Spinner
         android:id="@+id/spinnerFilterWallet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="48dp" />
+        android:layout_marginTop="@dimen/spacing_xs"
+        android:background="@drawable/bg_spinner"
+        android:minHeight="48dp"
+        android:padding="@dimen/spacing_sm" />
 
 </LinearLayout>

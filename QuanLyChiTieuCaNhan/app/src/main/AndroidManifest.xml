@@ -10,6 +10,10 @@
         android:theme="@style/Theme.QuanLyChiTieu">
 
         <activity
+            android:name=".activities.AccountActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".activities.AddWalletActivity"
             android:exported="false" />
 

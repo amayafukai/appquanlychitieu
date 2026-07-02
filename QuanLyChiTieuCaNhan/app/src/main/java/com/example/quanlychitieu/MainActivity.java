@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 
+import com.example.quanlychitieu.activities.AccountActivity;
 import com.example.quanlychitieu.activities.AddTransactionActivity;
 import com.example.quanlychitieu.activities.LoginActivity;
 import com.example.quanlychitieu.fragments.ReportFragment;
@@ -85,6 +86,10 @@ public class MainActivity extends AppCompatActivity {
             } else if (current instanceof ReportFragment) {
                 // ReportFragment has its own filter button
             }
+            return true;
+        }
+        if (id == R.id.action_account) {
+            startActivity(new Intent(this, AccountActivity.class));
             return true;
         }
         if (id == R.id.action_logout) {

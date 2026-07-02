@@ -2,15 +2,14 @@ package com.example.quanlychitieu.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.quanlychitieu.MainActivity;
 import com.example.quanlychitieu.R;
+import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class LoginActivity extends AppCompatActivity {
@@ -24,14 +23,36 @@ public class LoginActivity extends AppCompatActivity {
 
         editTextEmail = findViewById(R.id.editTextEmail);
         editTextPassword = findViewById(R.id.editTextPassword);
-        Button buttonLogin = findViewById(R.id.buttonLogin);
-        TextView textViewRegister = findViewById(R.id.textViewRegister);
+        MaterialButton buttonLogin = findViewById(R.id.buttonLogin);
+        MaterialButton buttonForgotPassword = findViewById(R.id.buttonForgotPassword);
+        MaterialButton textViewRegister = findViewById(R.id.textViewRegister);
 
         mAuth = FirebaseAuth.getInstance();
 
         buttonLogin.setOnClickListener(v -> login());
+        buttonForgotPassword.setOnClickListener(v -> forgotPassword());
         textViewRegister.setOnClickListener(v ->
                 startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
+    }
+
+    private void forgotPassword() {
+        String email = editTextEmail.getText().toString().trim();
+        if (email.isEmpty()) {
+            Toast.makeText(this, "Vui lòng nhập email để đặt lại mật khẩu!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        mAuth.sendPasswordResetEmail(email)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Toast.makeText(this,
+                                "Đã gửi email đặt lại mật khẩu. Vui lòng kiểm tra hộp thư!",
+                                Toast.LENGTH_LONG).show();
+                    } else {
+                        String msg = task.getException() != null ? task.getException().getMessage() : "Lỗi";
+                        Toast.makeText(this, "Gửi email thất bại: " + msg, Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void login() {

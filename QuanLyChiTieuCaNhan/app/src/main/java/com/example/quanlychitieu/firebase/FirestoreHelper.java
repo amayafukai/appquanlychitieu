@@ -64,16 +64,73 @@ public class FirestoreHelper {
     }
 
     public void addTransaction(Transaction transaction, OnDataListener<Void> listener) {
-        Map<String, Object> data = transactionToMap(transaction);
-
         userDoc().collection("transactions")
-                .add(data)
-                .addOnSuccessListener(ref -> updateWalletBalance(transaction, listener))
+                .add(transactionToMap(transaction))
+                .addOnSuccessListener(ref -> applyTransactionEffect(transaction, false, listener))
                 .addOnFailureListener(listener::onFailure);
     }
 
-    private void updateWalletBalance(Transaction transaction, OnDataListener<Void> listener) {
-        userDoc().collection("wallets").document(transaction.getWalletId())
+    public void updateTransaction(Transaction oldTxn, Transaction newTxn, OnDataListener<Void> listener) {
+        applyTransactionEffect(oldTxn, true, new FirestoreHelper.OnDataListener<Void>() {
+            @Override
+            public void onSuccess(Void data) {
+                applyTransactionEffect(newTxn, false, new FirestoreHelper.OnDataListener<Void>() {
+                    @Override
+                    public void onSuccess(Void data) {
+                        userDoc().collection("transactions").document(newTxn.getId())
+                                .update(transactionToMap(newTxn))
+                                .addOnSuccessListener(unused -> listener.onSuccess(null))
+                                .addOnFailureListener(listener::onFailure);
+                    }
+
+                    @Override
+                    public void onFailure(Exception e) {
+                        listener.onFailure(e);
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(Exception e) {
+                listener.onFailure(e);
+            }
+        });
+    }
+
+    public void deleteTransaction(Transaction transaction, OnDataListener<Void> listener) {
+        applyTransactionEffect(transaction, true, new FirestoreHelper.OnDataListener<Void>() {
+            @Override
+            public void onSuccess(Void data) {
+                userDoc().collection("transactions").document(transaction.getId())
+                        .delete()
+                        .addOnSuccessListener(unused -> listener.onSuccess(null))
+                        .addOnFailureListener(listener::onFailure);
+            }
+
+            @Override
+            public void onFailure(Exception e) {
+                listener.onFailure(e);
+            }
+        });
+    }
+
+    private void applyTransactionEffect(Transaction transaction, boolean reverse, OnDataListener<Void> listener) {
+        double delta = getBalanceDelta(transaction);
+        if (reverse) {
+            delta = -delta;
+        }
+        adjustWalletBalance(transaction.getWalletId(), delta, listener);
+    }
+
+    private double getBalanceDelta(Transaction transaction) {
+        if (AppConstants.TYPE_INCOME.equals(transaction.getType())) {
+            return transaction.getAmount();
+        }
+        return -transaction.getAmount();
+    }
+
+    private void adjustWalletBalance(String walletId, double delta, OnDataListener<Void> listener) {
+        userDoc().collection("wallets").document(walletId)
                 .get()
                 .addOnSuccessListener(doc -> {
                     if (!doc.exists()) {
@@ -81,11 +138,7 @@ public class FirestoreHelper {
                         return;
                     }
                     double balance = doc.getDouble("balance") != null ? doc.getDouble("balance") : 0;
-                    if (AppConstants.TYPE_INCOME.equals(transaction.getType())) {
-                        balance += transaction.getAmount();
-                    } else {
-                        balance -= transaction.getAmount();
-                    }
+                    balance += delta;
                     doc.getReference().update("balance", balance)
                             .addOnSuccessListener(unused -> listener.onSuccess(null))
                             .addOnFailureListener(listener::onFailure);

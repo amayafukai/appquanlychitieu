@@ -8,6 +8,7 @@ material = "1.13.0"
 activity = "1.9.3"
 fragment = "1.8.5"
 constraintlayout = "2.2.1"
+coordinatorlayout = "1.2.0"
 googleServices = "4.4.0"
 firebaseBom = "33.9.0"
 # Quản lý phiên bản tự động cho Firebase
@@ -21,6 +22,7 @@ appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "a
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
 fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
+coordinatorlayout = { group = "androidx.coordinatorlayout", name = "coordinatorlayout", version.ref = "coordinatorlayout" }
 constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 # Firebase Authentication

@@ -8,7 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.ProgressBar;
+import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.quanlychitieu.R;
+import com.example.quanlychitieu.adapters.TopExpenseAdapter;
 import com.example.quanlychitieu.firebase.FirestoreHelper;
 import com.example.quanlychitieu.models.Transaction;
 import com.example.quanlychitieu.models.Wallet;
@@ -30,14 +31,18 @@ import com.github.mikephil.charting.utils.ColorTemplate;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class ReportFragment extends Fragment {
-    private TextView textViewTotalIncome, textViewTotalExpense;
+    private TextView textViewTotalIncome, textViewTotalExpense, textViewCurrentBalance;
+    private TextView textViewTopExpenseEmpty;
     private PieChart pieChart;
-    private ProgressBar progressBar;
+    private ListView listViewTopExpenses;
+    private TopExpenseAdapter topExpenseAdapter;
+    private View progressBar;
     private Spinner spinnerMonth, spinnerYear;
     private FirestoreHelper firestoreHelper;
     private List<Transaction> allTransactions = new ArrayList<>();
@@ -57,12 +62,18 @@ public class ReportFragment extends Fragment {
 
         textViewTotalIncome = view.findViewById(R.id.textViewTotalIncome);
         textViewTotalExpense = view.findViewById(R.id.textViewTotalExpense);
+        textViewCurrentBalance = view.findViewById(R.id.textViewCurrentBalance);
+        textViewTopExpenseEmpty = view.findViewById(R.id.textViewTopExpenseEmpty);
         pieChart = view.findViewById(R.id.pieChart);
+        listViewTopExpenses = view.findViewById(R.id.listViewTopExpenses);
         progressBar = view.findViewById(R.id.progressBar);
         spinnerMonth = view.findViewById(R.id.spinnerMonth);
         spinnerYear = view.findViewById(R.id.spinnerYear);
         Button buttonRefresh = view.findViewById(R.id.buttonRefresh);
         Button buttonFilter = view.findViewById(R.id.buttonFilter);
+
+        topExpenseAdapter = new TopExpenseAdapter(requireContext());
+        listViewTopExpenses.setAdapter(topExpenseAdapter);
 
         setupMonthYearSpinners();
         pieChart.getDescription().setEnabled(false);
@@ -157,7 +168,16 @@ public class ReportFragment extends Fragment {
 
         double totalIncome = 0;
         double totalExpense = 0;
+        double currentBalance = 0;
         Map<String, Double> expenseByCategory = new HashMap<>();
+        List<Transaction> monthExpenses = new ArrayList<>();
+
+        for (Wallet w : allWallets) {
+            if (filterWalletId == null || filterWalletId.isEmpty() || filterWalletId.equals("Tất cả")
+                    || filterWalletId.equals(w.getId())) {
+                currentBalance += w.getBalance();
+            }
+        }
 
         for (Transaction t : allTransactions) {
             Calendar cal = Calendar.getInstance();
@@ -179,11 +199,22 @@ public class ReportFragment extends Fragment {
             } else {
                 totalExpense += t.getAmount();
                 expenseByCategory.merge(t.getCategory(), t.getAmount(), Double::sum);
+                monthExpenses.add(t);
             }
         }
 
-        textViewTotalIncome.setText("Tổng thu: " + CurrencyUtils.format(totalIncome));
-        textViewTotalExpense.setText("Tổng chi: " + CurrencyUtils.format(totalExpense));
+        textViewCurrentBalance.setText(CurrencyUtils.format(currentBalance));
+        textViewTotalIncome.setText(CurrencyUtils.format(totalIncome));
+        textViewTotalExpense.setText(CurrencyUtils.format(totalExpense));
+
+        Collections.sort(monthExpenses, (a, b) -> Double.compare(b.getAmount(), a.getAmount()));
+        List<Transaction> top5 = monthExpenses.size() > 5
+                ? new ArrayList<>(monthExpenses.subList(0, 5))
+                : monthExpenses;
+        topExpenseAdapter.setExpenses(top5);
+        textViewTopExpenseEmpty.setVisibility(top5.isEmpty() ? View.VISIBLE : View.GONE);
+        listViewTopExpenses.setVisibility(top5.isEmpty() ? View.GONE : View.VISIBLE);
+        setListViewHeightBasedOnChildren(listViewTopExpenses);
 
         List<PieEntry> entries = new ArrayList<>();
         for (Map.Entry<String, Double> entry : expenseByCategory.entrySet()) {
@@ -202,6 +233,25 @@ public class ReportFragment extends Fragment {
         PieData pieData = new PieData(dataSet);
         pieChart.setData(pieData);
         pieChart.invalidate();
+    }
+
+    private void setListViewHeightBasedOnChildren(ListView listView) {
+        TopExpenseAdapter adapter = (TopExpenseAdapter) listView.getAdapter();
+        if (adapter == null) return;
+
+        int totalHeight = 0;
+        for (int i = 0; i < adapter.getCount(); i++) {
+            View item = adapter.getView(i, null, listView);
+            item.measure(
+                    View.MeasureSpec.makeMeasureSpec(listView.getWidth(), View.MeasureSpec.UNSPECIFIED),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            totalHeight += item.getMeasuredHeight();
+        }
+        totalHeight += listView.getDividerHeight() * Math.max(0, adapter.getCount() - 1);
+
+        ViewGroup.LayoutParams params = listView.getLayoutParams();
+        params.height = totalHeight;
+        listView.setLayoutParams(params);
     }
 
     private void showFilterDialog() {
